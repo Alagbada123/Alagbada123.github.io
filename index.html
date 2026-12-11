@@ -31,7 +31,15 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=4" />
+    <link rel="stylesheet" href="css/style.css?v=5" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (e) {}
+    </script>
 
     <script type="application/ld+json">
       {
@@ -68,15 +76,6 @@
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="brand" href="#top">Abiodun V. Alagbada</a>
-        <button
-          class="nav-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="site-nav"
-          aria-label="Open menu"
-        >
-          <span></span><span></span><span></span>
-        </button>
         <nav id="site-nav" class="site-nav" aria-label="Primary">
           <ul>
             <li><a href="#about">About</a></li>
@@ -92,6 +91,26 @@
             </li>
           </ul>
         </nav>
+        <div class="header-tools">
+          <button class="theme-toggle" type="button" aria-label="Switch to dark theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+          </button>
+          <button
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="site-nav"
+            aria-label="Open menu"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -160,6 +179,31 @@
               x(t) = Σ A<sub>i</sub> e<sup>−ζ<sub>i</sub>ω<sub>i</sub>t</sup> cos(ω<sub>d,i</sub>t + φ<sub>i</sub>)
             </span>
           </p>
+        </div>
+      </section>
+
+      <!-- ============ LATEST ============ -->
+      <section class="news" aria-labelledby="news-title">
+        <div class="wrap news-inner">
+          <h2 id="news-title" class="news-label">Latest</h2>
+          <ol class="news-list">
+            <li>
+              <time datetime="2027-05">May 2027</time>
+              <a href="#pub-conference">SAK-Net paper due in Springer Lecture Notes in Civil Engineering, vol. 966</a>
+            </li>
+            <li>
+              <time datetime="2026-06-19">Jun 2026</time>
+              <a href="#pub-chapter">Chapter published in the Encyclopedia of Modern Artificial Intelligence</a>
+            </li>
+            <li>
+              <time datetime="2026-06-09">Jun 2026</time>
+              <a href="#talks">Talk on SAK-Net at CSHM-10, BAM Berlin</a>
+            </li>
+            <li>
+              <time datetime="2026-03-31">Mar 2026</time>
+              <a href="#pub-journal">Systematic review of Koopman methods in SHM published in Applied Sciences</a>
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -316,6 +360,19 @@
                         vibration-based condition assessment.
                       </p>
                     </details>
+                    <details class="pub-cite">
+                      <summary>Cite</summary>
+                      <pre><code>@article{alagbada2026koopman,
+  author  = {Alagbada, Abiodun Victor and Lahmer, Tom},
+  title   = {Koopman Operator Methods in Structural Health Monitoring: A Systematic Review Towards Hybrid Physics--Data Frameworks},
+  journal = {Applied Sciences},
+  volume  = {16},
+  number  = {7},
+  pages   = {3392},
+  year    = {2026},
+  doi     = {10.3390/app16073392}
+}</code></pre>
+                    </details>
                   </div>
                 </li>
               </ol>
@@ -342,7 +399,7 @@
                       <em
                         >Physics informed Structural Health Monitoring: Proceedings of CSHM-10
                         Workshop</em
-                      >. Lecture Notes in Civil Engineering, vol. 966. Springer, 2026.
+                      >. Lecture Notes in Civil Engineering, vol. 966. Springer, Cham, 2027.
                     </p>
                     <ul class="pub-links">
                       <li>
@@ -387,6 +444,21 @@
                         reserved for the journal extension.
                       </p>
                     </details>
+                    <details class="pub-cite">
+                      <summary>Cite</summary>
+                      <pre><code>@inproceedings{alagbada2027saknet,
+  author    = {Alagbada, Abiodun Victor and Lahmer, Tom and Iroko, T. and Tchoneteck, A.},
+  title     = {{SAK-Net}: Symplectic Attention {Koopman} Networks for Wave {PDEs} with Adaptive Analytical-Learned Dynamics},
+  booktitle = {Physics Informed Structural Health Monitoring: Proceedings of {CSHM-10} Workshop},
+  editor    = {Bae{\ss}ler, Matthias and Herrmann, Ralf and Hille, Falk and Niederleithinger, Ernst and Unger, J{\"o}rg F.},
+  series    = {Lecture Notes in Civil Engineering},
+  volume    = {966},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2027},
+  note      = {In press}
+}</code></pre>
+                    </details>
                   </div>
                 </li>
               </ol>
@@ -411,7 +483,7 @@
                     </p>
                     <p class="pub-venue">
                       In M. Khosrow-Pour (ed.), <em>Encyclopedia of Modern Artificial Intelligence</em>.
-                      IGI Global, 2027.
+                      IGI Global Scientific Publishing, 2026, pp. 4071–4094.
                     </p>
                     <ul class="pub-links">
                       <li>
@@ -420,6 +492,19 @@
                         >
                       </li>
                     </ul>
+                    <details class="pub-cite">
+                      <summary>Cite</summary>
+                      <pre><code>@incollection{alagbada2026machine,
+  author    = {Alagbada, Abiodun and Iroko, Temitope Comfort and Tchoneteck, Steve},
+  title     = {Machine Learning: Theoretical Foundations, Practical Applications, Ethical Implications, and Future Prospects. Exploring Challenges and Applications in Emerging Technologies},
+  booktitle = {Encyclopedia of Modern Artificial Intelligence},
+  editor    = {Khosrow-Pour, M.},
+  publisher = {IGI Global Scientific Publishing},
+  pages     = {4071--4094},
+  year      = {2026},
+  doi       = {10.4018/407565}
+}</code></pre>
+                    </details>
                   </div>
                 </li>
               </ol>
@@ -442,7 +527,7 @@
                       <strong>A. Alagbada</strong>, S. E. Fadugba, G. Kumleng, A. Bankole and M.
                       Kekana
                     </p>
-                    <p class="pub-venue">SSRN preprint.</p>
+                    <p class="pub-venue">SSRN preprint, 2026.</p>
                     <ul class="pub-links">
                       <li>
                         <a href="https://doi.org/10.2139/ssrn.7289249" target="_blank" rel="noopener"
@@ -450,6 +535,16 @@
                         >
                       </li>
                     </ul>
+                    <details class="pub-cite">
+                      <summary>Cite</summary>
+                      <pre><code>@misc{alagbada2026singularity,
+  author       = {Alagbada, Abiodun and Fadugba, Sunday Emmanuel and Kumleng, Geoffrey and Bankole, Ajibola and Kekana, Malesela},
+  title        = {Singularity-Induced Stability Barriers in Block Second-Derivative Collocation Methods for Stiff Initial Value Problems},
+  howpublished = {SSRN preprint},
+  year         = {2026},
+  doi          = {10.2139/ssrn.7289249}
+}</code></pre>
+                    </details>
                   </div>
                 </li>
                 <li class="pub">
@@ -486,6 +581,16 @@
                         >
                       </li>
                     </ul>
+                    <details class="pub-cite">
+                      <summary>Cite</summary>
+                      <pre><code>@misc{iroko2026regime,
+  author       = {Iroko, T. C. and Alagbada, A. V. and Tchoneteck, S.},
+  title        = {Neural Regime-Switching Model with {Markov}-Informed Attention for Short-Horizon Equity Return Forecasting},
+  howpublished = {Preprints.org},
+  year         = {2026},
+  doi          = {10.20944/preprints202603.1462.v1}
+}</code></pre>
+                    </details>
                   </div>
                 </li>
               </ol>
@@ -554,7 +659,7 @@
               aria-roledescription="carousel"
               aria-label="Photos from the CSHM-10 talk"
             >
-              <div class="slides">
+              <div class="slides" data-cursor="Next">
                 <figure class="slide is-active">
                   <img
                     src="images/talks/cshm10-problem.jpg"
@@ -942,10 +1047,10 @@
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <p>© <span id="year">2026</span> Abiodun Victor Alagbada</p>
-        <p><a href="#top">Back to top</a></p>
+        <p>Last updated <time datetime="2026-12">December 2026</time> · <a href="#top">Back to top</a></p>
       </div>
     </footer>
 
-    <script src="js/main.js?v=4"></script>
+    <script src="js/main.js?v=5"></script>
   </body>
 </html>
