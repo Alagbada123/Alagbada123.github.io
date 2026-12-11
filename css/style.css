@@ -2,7 +2,8 @@
    Abiodun Victor Alagbada, academic portfolio
    Type: Source Serif 4 (headings), Inter (text)
    One accent colour. Light and dark themes follow the
-   visitor's system setting.
+   visitor's system setting until they pick one with the
+   theme button, which sets data-theme on <html>.
    ===================================================== */
 
 :root {
@@ -30,10 +31,14 @@
   --gutter: 1.5rem;
   --radius: 8px;
   --header-h: 60px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
 }
 
+/* dark tokens: used when the system is dark and the visitor has not chosen light,
+   or whenever the visitor has chosen dark */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1317;
     --bg-tint: #141a1f;
     --surface: #182027;
@@ -50,7 +55,27 @@
     --mode-2: #b29be0;
     --mode-3: #d9b45a;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1317;
+  --bg-tint: #141a1f;
+  --surface: #182027;
+  --ink: #f1f4f6;
+  --text: #cdd5db;
+  --muted: #97a3ad;
+  --line: #26313a;
+  --accent: #6cc5c0;
+  --accent-strong: #93d8d3;
+  --accent-soft: #17302f;
+  --on-accent: #0b1a1b;
+  --signal: #ff8a52;
+  --mode-1: #7fa6dc;
+  --mode-2: #b29be0;
+  --mode-3: #d9b45a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
 }
 
 /* ---------- base ---------- */
@@ -160,7 +185,7 @@ sup {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 .brand {
   font-family: var(--serif);
@@ -172,6 +197,56 @@ sup {
 }
 .brand:hover {
   color: var(--accent);
+}
+.site-nav {
+  margin-left: auto;
+}
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: var(--bg-tint);
+  color: var(--ink);
+}
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-toggle .icon-sun {
+  display: none;
+}
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon {
+    display: none;
+  }
 }
 .site-nav ul {
   display: flex;
@@ -356,6 +431,54 @@ sup {
 }
 .signal-key.is-sum::before {
   height: 3px;
+}
+
+/* ---------- latest news band ---------- */
+.news {
+  background: var(--bg-tint);
+  border-bottom: 1px solid var(--line);
+}
+.news-inner {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+  padding-block: 1.5rem;
+}
+.news-label {
+  padding-top: 0.15rem;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.news-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.75rem;
+}
+.news-list li {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.news-list time {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.news-list a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.news-list a:hover {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 /* ---------- sections ---------- */
@@ -581,11 +704,16 @@ sup {
 .pub-links a {
   overflow-wrap: anywhere;
 }
-.pub-abstract {
+.pub-abstract,
+.pub-cite {
   margin-top: 0.7rem;
   font-size: 0.9375rem;
 }
-.pub-abstract summary {
+.pub-abstract + .pub-cite {
+  margin-top: 0.15rem;
+}
+.pub-abstract summary,
+.pub-cite summary {
   display: inline-block;
   padding: 0.25rem 0;
   font-size: 0.875rem;
@@ -594,17 +722,66 @@ sup {
   cursor: pointer;
   list-style: none;
 }
-.pub-abstract summary::-webkit-details-marker {
+.pub-abstract summary::-webkit-details-marker,
+.pub-cite summary::-webkit-details-marker {
   display: none;
 }
-.pub-abstract summary::after {
+.pub-abstract summary::after,
+.pub-cite summary::after {
   content: " +";
 }
-.pub-abstract[open] summary::after {
+.pub-abstract[open] summary::after,
+.pub-cite[open] summary::after {
   content: " −";
 }
-.pub-abstract summary:hover {
+.pub-abstract summary:hover,
+.pub-cite summary:hover {
   color: var(--accent-strong);
+}
+.pub-cite pre {
+  position: relative;
+  max-width: 46rem;
+  margin-top: 0.6rem;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  background: var(--bg-tint);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 0.78rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: var(--text);
+  white-space: pre;
+}
+.section-tint .pub-cite pre {
+  background: var(--surface);
+}
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 500 0.8125rem/1 var(--sans);
+  color: var(--text);
+  cursor: pointer;
+}
+.copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.copy-btn.is-done {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.contact-list .copy-btn {
+  min-height: 28px;
+  margin: 0 0 0 0.75rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  vertical-align: 0.1em;
 }
 .pub-abstract p {
   max-width: 46rem;
@@ -700,6 +877,9 @@ sup {
 }
 .slideshow.is-ready .slide img {
   height: 100%;
+}
+.slideshow.is-ready .slides {
+  cursor: pointer;
 }
 .slideshow.is-ready .slide figcaption {
   display: none;
@@ -883,6 +1063,101 @@ sup {
   color: var(--muted);
 }
 
+/* ---------- custom cursor ----------
+   Only on devices with a precise pointer that can hover, and never under
+   reduced motion. js/main.js adds .has-cursor to <html> when it applies. */
+.cursor {
+  display: none;
+}
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor .cursor {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+html.has-cursor .cursor.is-visible {
+  opacity: 1;
+}
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cursor-dot::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--signal);
+  transition: scale 0.3s var(--ease-out);
+}
+.cursor-circle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  translate: -50% -50%;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: 50%;
+  transition: width 0.4s var(--ease-out), height 0.4s var(--ease-out),
+    background-color 0.25s ease, border-color 0.25s ease, scale 0.2s var(--ease-out);
+}
+.cursor-label {
+  font: 600 0.75rem/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--on-accent);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cursor[data-state="hover"] .cursor-circle {
+  width: 54px;
+  height: 54px;
+  border-color: var(--signal);
+}
+.cursor[data-state="label"] .cursor-circle {
+  width: 72px;
+  height: 72px;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.5);
+}
+.cursor[data-state="label"] .cursor-label {
+  opacity: 1;
+  transition-delay: 0.08s;
+}
+.cursor[data-state="label"] .cursor-dot::before {
+  scale: 0;
+}
+.cursor.is-pressed .cursor-circle {
+  scale: 0.82;
+}
+
+/* ---------- 404 page ---------- */
+.not-found {
+  min-height: 70vh;
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  padding-block: 4rem;
+}
+.not-found h1 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .section-grid {
@@ -899,12 +1174,19 @@ sup {
   .cards {
     grid-template-columns: 1fr;
   }
+  .news-inner {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .news-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .facts {
     grid-template-columns: repeat(2, minmax(0, auto));
   }
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1060px) {
   .nav-toggle {
     display: block;
   }
@@ -978,7 +1260,8 @@ sup {
     gap: 0.5rem;
   }
   .competencies,
-  .columns {
+  .columns,
+  .news-list {
     grid-template-columns: 1fr;
   }
   .slideshow.is-ready .slide-bar {
@@ -1010,6 +1293,10 @@ sup {
   .slide-bar,
   .actions,
   .pub-index,
+  .news,
+  .header-tools,
+  .copy-btn,
+  .cursor,
   .site-footer a {
     display: none !important;
   }
