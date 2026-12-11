@@ -9,6 +9,76 @@
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
+  /* ----- theme switch -----
+     The page follows the system theme until the visitor presses the button.
+     The choice is kept in localStorage; the inline script in <head> applies
+     it before the first paint so the page never flashes the wrong theme. */
+  var root = document.documentElement;
+  var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  var themeBtn = document.querySelector(".theme-toggle");
+
+  function currentTheme() {
+    return root.getAttribute("data-theme") || (darkQuery.matches ? "dark" : "light");
+  }
+  function labelThemeButton() {
+    if (!themeBtn) return;
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    themeBtn.setAttribute("aria-label", "Switch to " + next + " theme");
+    themeBtn.setAttribute("title", "Switch to " + next + " theme");
+  }
+  function announceTheme() {
+    labelThemeButton();
+    document.dispatchEvent(new CustomEvent("themechange"));
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      announceTheme();
+    });
+  }
+  if (darkQuery.addEventListener) darkQuery.addEventListener("change", announceTheme);
+  labelThemeButton();
+
+  /* ----- copy to clipboard (BibTeX entries, e-mail addresses) ----- */
+  var canCopy = !!(navigator.clipboard && window.isSecureContext);
+
+  function addCopyButton(after, getText, label) {
+    if (!canCopy) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", label);
+    var timer = null;
+    btn.addEventListener("click", function () {
+      navigator.clipboard.writeText(getText()).then(function () {
+        btn.textContent = "Copied";
+        btn.classList.add("is-done");
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          btn.textContent = "Copy";
+          btn.classList.remove("is-done");
+        }, 2000);
+      });
+    });
+    after.insertAdjacentElement("afterend", btn);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".pub-cite pre"), function (pre) {
+    addCopyButton(pre, function () {
+      return pre.textContent;
+    }, "Copy BibTeX entry");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.contact-list a[href^="mailto:"]'), function (a) {
+    addCopyButton(a, function () {
+      return a.getAttribute("href").replace("mailto:", "");
+    }, "Copy e-mail address " + a.textContent.trim());
+  });
+
   /* ----- mobile menu ----- */
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");
@@ -170,10 +240,106 @@
       ).observe(root);
     }
 
+    var stage = root.querySelector(".slides");
+    if (stage) {
+      stage.addEventListener("click", function () {
+        show(index + 1, true);
+      });
+    }
+
     root.classList.add("is-ready");
     show(0, false);
     setPaused(userPaused);
   }
+
+  /* ----- custom cursor -----
+     A small dot follows the pointer exactly and a ring trails it. The ring
+     grows over links and buttons and shows a label over elements that carry
+     data-cursor. Only for a precise pointer that can hover, and never under
+     reduced motion, so touch screens and keyboard use are unchanged. */
+  (function initCursor() {
+    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!fine || reduceMotion) return;
+
+    var cursor = document.createElement("div");
+    cursor.className = "cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    cursor.innerHTML =
+      '<div class="cursor-ring"><span class="cursor-circle"><span class="cursor-label"></span></span></div>' +
+      '<div class="cursor-dot"></div>';
+    document.body.appendChild(cursor);
+    root.classList.add("has-cursor");
+
+    var dot = cursor.querySelector(".cursor-dot");
+    var ring = cursor.querySelector(".cursor-ring");
+    var label = cursor.querySelector(".cursor-label");
+    var x = 0;
+    var y = 0;
+    var rx = 0;
+    var ry = 0;
+    var seen = false;
+    var raf = null;
+    var FOLLOW = 0.2; // share of the remaining gap the ring closes each frame
+
+    function place(el, px, py) {
+      el.style.transform = "translate3d(" + px + "px, " + py + "px, 0)";
+    }
+
+    function follow() {
+      rx += (x - rx) * FOLLOW;
+      ry += (y - ry) * FOLLOW;
+      if (Math.abs(x - rx) < 0.1 && Math.abs(y - ry) < 0.1) {
+        rx = x;
+        ry = y;
+        raf = null; // settled: stop the loop until the pointer moves again
+      } else {
+        raf = window.requestAnimationFrame(follow);
+      }
+      place(ring, rx, ry);
+    }
+
+    window.addEventListener(
+      "mousemove",
+      function (e) {
+        x = e.clientX;
+        y = e.clientY;
+        if (!seen) {
+          rx = x;
+          ry = y;
+          seen = true;
+        }
+        place(dot, x, y);
+        cursor.classList.add("is-visible");
+
+        var target = e.target instanceof Element ? e.target : null;
+        var labelled = target && target.closest("[data-cursor]");
+        var control = target && target.closest("a, button, summary, label, [role='button']");
+        if (labelled && control && labelled.contains(control) && control !== labelled) labelled = null;
+        if (labelled) {
+          cursor.setAttribute("data-state", "label");
+          label.textContent = labelled.getAttribute("data-cursor");
+        } else if (control) {
+          cursor.setAttribute("data-state", "hover");
+        } else {
+          cursor.removeAttribute("data-state");
+        }
+        if (raf === null) raf = window.requestAnimationFrame(follow);
+      },
+      { passive: true }
+    );
+    document.documentElement.addEventListener("mouseleave", function () {
+      cursor.classList.remove("is-visible");
+    });
+    window.addEventListener("blur", function () {
+      cursor.classList.remove("is-visible");
+    });
+    window.addEventListener("mousedown", function () {
+      cursor.classList.add("is-pressed");
+    });
+    window.addEventListener("mouseup", function () {
+      cursor.classList.remove("is-pressed");
+    });
+  })();
 
   /* ----- hero signal: free-vibration response of three damped modes -----
      x(t) = sum_i A_i * exp(-zeta_i * w_i * t) * cos(w_d,i * t + phi_i),
@@ -340,11 +506,8 @@
     resize();
     draw(currentFraction());
   });
-  var scheme = window.matchMedia("(prefers-color-scheme: dark)");
-  if (scheme.addEventListener) {
-    scheme.addEventListener("change", function () {
-      readColors();
-      draw(currentFraction());
-    });
-  }
+  document.addEventListener("themechange", function () {
+    readColors();
+    draw(currentFraction());
+  });
 })();
