@@ -389,14 +389,17 @@ sup {
   font-size: 0.9375rem;
   font-weight: 500;
 }
+.hero-photo {
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
 .hero-photo img {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: 50% 20%;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
 }
 
 .signal {
@@ -1233,10 +1236,10 @@ html.has-cursor .cursor.is-visible {
   .hero-photo {
     order: -1;
     width: 132px;
+    border-radius: 50%;
   }
   .hero-photo img {
     aspect-ratio: 1;
-    border-radius: 50%;
   }
   .lead {
     font-size: 1.0625rem;
@@ -1272,6 +1275,85 @@ html.has-cursor .cursor.is-visible {
   }
   .slide-controls {
     justify-content: flex-end;
+  }
+}
+
+/* ---------- hover and focus feedback ----------
+   Colour and border changes for every pointer user; movement only when
+   the visitor has not asked for reduced motion. Keyboard focus inside a
+   card or row gets the same feedback as the mouse. */
+.card,
+.hero-photo img,
+.slide img {
+  transition: transform 0.35s var(--ease-out), border-color 0.2s ease, box-shadow 0.35s var(--ease-out);
+}
+.pub,
+.entry {
+  position: relative;
+}
+.pub::before,
+.entry::before {
+  content: "";
+  position: absolute;
+  top: 1.4rem;
+  bottom: 1.4rem;
+  left: -1rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s var(--ease-out);
+}
+.entries > .entry:first-child::before {
+  top: 0;
+}
+.entries > .entry:last-child::before {
+  bottom: 0;
+}
+.pub-key,
+.entry-when {
+  transition: color 0.2s ease;
+}
+.card:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow);
+}
+.pub:focus-within::before,
+.entry:focus-within::before {
+  transform: scaleY(1);
+}
+@media (hover: hover) {
+  .card:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    box-shadow: var(--shadow);
+  }
+  .pub:hover::before,
+  .entry:hover::before {
+    transform: scaleY(1);
+  }
+  .pub:hover .pub-key {
+    color: var(--signal);
+  }
+  .entry:hover .entry-when {
+    color: var(--accent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    transform: translateY(-3px);
+  }
+  .hero-photo:hover img {
+    transform: scale(1.03);
+  }
+  .slideshow.is-ready .slides:hover .slide img {
+    transform: scale(1.025);
+  }
+}
+@media (max-width: 700px) {
+  .pub::before,
+  .entry::before {
+    left: -0.75rem;
   }
 }
 
